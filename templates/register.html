@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Register Client{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1 class="page-title">Register Client</h1>
+  <p class="page-sub">Creates a new client record. A database trigger will automatically generate an API key.</p>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-6">
+    <div class="form-card">
+      <div class="form-card-header">
+        <span class="form-card-icon">＋</span>
+        <span>New Client Registration</span>
+      </div>
+      <form method="POST" action="{{ url_for('register') }}" novalidate>
+        <div class="mb-4">
+          <label class="form-label-custom">Full Name</label>
+          <input type="text" name="name" class="form-control form-control-custom"
+                 placeholder="e.g. Alice Johnson" required>
+        </div>
+        <div class="mb-4">
+          <label class="form-label-custom">Email Address</label>
+          <input type="email" name="email" class="form-control form-control-custom"
+                 placeholder="e.g. alice@example.com" required>
+        </div>
+        <div class="mb-4">
+          <label class="form-label-custom">Organization</label>
+          <input type="text" name="organization" class="form-control form-control-custom"
+                 placeholder="e.g. Acme Corp" required>
+        </div>
+        <button type="submit" class="btn btn-primary-custom w-100 mt-2">
+          Register &amp; Generate API Key
+        </button>
+      </form>
+    </div>
+
+    <div class="info-box mt-4">
+      <div class="info-box-title">⚡ Trigger Note</div>
+      <p>After inserting into <code>client</code>, a MySQL <strong>AFTER INSERT trigger</strong>
+         automatically inserts a row into <code>api_key</code> with status <code>active</code>
+         and a default rate limit. Make sure this trigger is set up in your database.</p>
+      <details class="mt-2">
+        <summary class="trigger-summary">Show trigger SQL</summary>
+        <pre class="trigger-sql">DELIMITER $$
+CREATE TRIGGER after_client_insert
+AFTER INSERT ON client
+FOR EACH ROW
+BEGIN
+  INSERT INTO api_key (client_id, issued_date, limit_per_minute, status)
+  VALUES (NEW.client_id, CURDATE(), 60, 'active');
+END$$
+DELIMITER ;</pre>
+      </details>
+    </div>
+  </div>
+</div>
+{% endblock %}

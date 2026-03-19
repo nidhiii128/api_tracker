@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Simulate Request{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1 class="page-title">Simulate API Request</h1>
+  <p class="page-sub">Enter an API key and choose an endpoint to insert a record into <code>request_log</code>.</p>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-6">
+    <div class="form-card">
+      <div class="form-card-header">
+        <span class="form-card-icon">▶</span>
+        <span>New Request Simulation</span>
+      </div>
+      <form method="POST" action="{{ url_for('simulate') }}" novalidate>
+
+        <div class="mb-4">
+          <label class="form-label-custom">API Key ID</label>
+          <div class="input-group-custom">
+            <input type="number" name="key_id" id="key_id_input"
+                   class="form-control form-control-custom"
+                   placeholder="Enter numeric Key ID (e.g. 1)" required min="1">
+            <button type="button" class="btn btn-outline-custom" id="lookup-key-btn">Look up</button>
+          </div>
+          <div id="key-info" class="key-info-box mt-2" style="display:none;"></div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label-custom">Target API</label>
+          <select name="api_id" class="form-select form-control-custom" required>
+            <option value="" disabled selected>— Select an API —</option>
+            {% for api in apis %}
+              <option value="{{ api.api_id }}">{{ api.api_name }} (v{{ api.version }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label-custom">Simulated Response Status</label>
+          <select name="response_status" class="form-select form-control-custom">
+            <option value="200 OK">200 OK</option>
+            <option value="201 Created">201 Created</option>
+            <option value="400 Bad Request">400 Bad Request</option>
+            <option value="401 Unauthorized">401 Unauthorized</option>
+            <option value="403 Forbidden">403 Forbidden</option>
+            <option value="429 Too Many Requests">429 Too Many Requests</option>
+            <option value="500 Internal Server Error">500 Internal Server Error</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary-custom w-100 mt-2">
+          ▶ Send Simulated Request
+        </button>
+      </form>
+    </div>
+
+    <div class="info-box mt-4">
+      <div class="info-box-title">📋 What this does</div>
+      <p>Inserts one row into <code>request_log</code> with the current timestamp. This simulates
+         a real API call passing through the rate limiting system.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

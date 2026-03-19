@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}API Monitoring{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1 class="page-title">API Monitoring</h1>
+  <p class="page-sub">
+    Live multi-table join showing which clients called which APIs.
+    Query: <code>request_log ⋈ api_key ⋈ client ⋈ api</code>
+  </p>
+</div>
+
+<div class="query-display mb-4">
+  <div class="query-display-label">SQL Query</div>
+  <pre class="query-code">SELECT c.name, a.api_name, r.request_time
+FROM request_log r
+JOIN api_key k   ON r.key_id  = k.key_id
+JOIN client c    ON k.client_id = c.client_id
+JOIN api a       ON r.api_id  = a.api_id
+ORDER BY r.request_time DESC;</pre>
+</div>
+
+<div class="table-card">
+  <div class="table-card-header d-flex justify-content-between align-items-center">
+    <span>Request Activity — {{ logs|length }} records</span>
+    <span class="refresh-hint">
+      <a href="{{ url_for('monitoring') }}" class="btn btn-sm btn-outline-custom-sm">↻ Refresh</a>
+    </span>
+  </div>
+
+  {% if logs %}
+  <!-- Summary stats -->
+  <div class="monitoring-summary">
+    {% set clients = logs | map(attribute='client_name') | list | unique | list %}
+    {% set apis = logs | map(attribute='api_name') | list | unique | list %}
+    <div class="summary-chip">
+      <span class="summary-num">{{ clients | length }}</span> unique clients
+    </div>
+    <div class="summary-chip">
+      <span class="summary-num">{{ apis | length }}</span> unique APIs
+    </div>
+    <div class="summary-chip">
+      <span class="summary-num">{{ logs | length }}</span> total requests
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-custom" id="monitoring-table">
+      <thead>
+        <tr>
+          <th>Client</th>
+          <th>Organization</th>
+          <th>API</th>
+          <th>Version</th>
+          <th>Key ID</th>
+          <th>Rate Limit</th>
+          <th>Request Time</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in logs %}
+        <tr>
+          <td><strong>{{ row.client_name }}</strong></td>
+          <td><span class="org-badge">{{ row.organization }}</span></td>
+          <td>{{ row.api_name }}</td>
+          <td class="mono">v{{ row.version }}</td>
+          <td class="id-cell">{{ row.key_id }}</td>
+          <td><span class="rate-badge">{{ row.limit_per_minute }}/min</span></td>
+          <td class="mono">{{ row.request_time }}</td>
+          <td>
+           <span class="http-status http-{{ (row.response_status|string)[:1] }}xx">{{ row.response_status }}</span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    No requests logged yet.
+    <a href="{{ url_for('simulate') }}">Simulate a request →</a>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

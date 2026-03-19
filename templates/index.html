@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1 class="page-title">System Overview</h1>
+  <p class="page-sub">API Usage &amp; Rate Limiting Tracking System — <span class="db-tag">api_tracker</span></p>
+</div>
+
+<div class="row g-4 mb-5">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card stat-blue">
+      <div class="stat-label">Registered Clients</div>
+      <div class="stat-value">{{ stats.clients }}</div>
+      <div class="stat-footer"><a href="{{ url_for('admin') }}#clients">View all →</a></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card stat-green">
+      <div class="stat-label">API Keys Issued</div>
+      <div class="stat-value">{{ stats.api_keys }}</div>
+      <div class="stat-footer"><a href="{{ url_for('admin') }}#keys">View all →</a></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card stat-yellow">
+      <div class="stat-label">Total Requests</div>
+      <div class="stat-value">{{ stats.requests }}</div>
+      <div class="stat-footer"><a href="{{ url_for('monitoring') }}">Monitor →</a></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card stat-red">
+      <div class="stat-label">Violations</div>
+      <div class="stat-value">{{ stats.violations }}</div>
+      <div class="stat-footer"><a href="{{ url_for('admin') }}#violations">View all →</a></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="feature-card">
+      <div class="feature-icon">＋</div>
+      <h3>Register a Client</h3>
+      <p>Add a new client to the system. A trigger automatically generates an API key upon registration.</p>
+      <a href="{{ url_for('register') }}" class="btn btn-primary-custom">Register Client</a>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="feature-card">
+      <div class="feature-icon">▶</div>
+      <h3>Simulate API Request</h3>
+      <p>Test the rate limiting system by simulating API calls with a key and target API endpoint.</p>
+      <a href="{{ url_for('simulate') }}" class="btn btn-primary-custom">Simulate</a>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="feature-card">
+      <div class="feature-icon">⊞</div>
+      <h3>Admin Dashboard</h3>
+      <p>View all clients, keys, request logs, and violations in one place.</p>
+      <a href="{{ url_for('admin') }}" class="btn btn-primary-custom">Open Dashboard</a>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="feature-card">
+      <div class="feature-icon">◈</div>
+      <h3>API Monitoring</h3>
+      <p>Live join-based view showing which clients are calling which APIs in real time.</p>
+      <a href="{{ url_for('monitoring') }}" class="btn btn-primary-custom">Monitor</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

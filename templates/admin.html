@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1 class="page-title">Admin Dashboard</h1>
+  <p class="page-sub">Full system view — clients, keys, request logs, and violations.</p>
+</div>
+
+<!-- Tab Nav -->
+<ul class="nav nav-tabs-custom mb-4" id="adminTabs">
+  <li><a class="tab-link active" href="#clients" onclick="switchTab(event,'clients')">
+    Clients <span class="tab-badge">{{ clients|length }}</span>
+  </a></li>
+  <li><a class="tab-link" href="#keys" onclick="switchTab(event,'keys')">
+    API Keys <span class="tab-badge">{{ api_keys|length }}</span>
+  </a></li>
+  <li><a class="tab-link" href="#logs" onclick="switchTab(event,'logs')">
+    Request Logs <span class="tab-badge">{{ request_logs|length }}</span>
+  </a></li>
+  <li><a class="tab-link" href="#violations" onclick="switchTab(event,'violations')">
+    Violations <span class="tab-badge tab-badge-red">{{ violations|length }}</span>
+  </a></li>
+</ul>
+
+<!-- Clients -->
+<div class="tab-pane active" id="clients">
+  <div class="table-card">
+    <div class="table-card-header">Registered Clients</div>
+    {% if clients %}
+    <div class="table-responsive">
+      <table class="table table-custom">
+        <thead>
+          <tr>
+            <th>ID</th><th>Name</th><th>Email</th><th>Organization</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in clients %}
+          <tr>
+            <td class="id-cell">{{ c.client_id }}</td>
+            <td><strong>{{ c.name }}</strong></td>
+            <td>{{ c.email }}</td>
+            <td><span class="org-badge">{{ c.organization }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">No clients registered yet. <a href="{{ url_for('register') }}">Register one →</a></div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- API Keys -->
+<div class="tab-pane" id="keys" style="display:none;">
+  <div class="table-card">
+    <div class="table-card-header">API Keys</div>
+    {% if api_keys %}
+    <div class="table-responsive">
+      <table class="table table-custom">
+        <thead>
+          <tr><th>Key ID</th><th>Client</th><th>Issued Date</th><th>Limit/min</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          {% for k in api_keys %}
+          <tr>
+            <td class="id-cell">{{ k.key_id }}</td>
+            <td>{{ k.client_name }}</td>
+            <td class="mono">{{ k.issued_date }}</td>
+            <td><span class="rate-badge">{{ k.limit_per_minute }} req/min</span></td>
+            <td>
+              <span class="status-pill status-{{ k.status }}">{{ k.status }}</span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">No API keys found.</div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Request Logs -->
+<div class="tab-pane" id="logs" style="display:none;">
+  <div class="table-card">
+    <div class="table-card-header">Recent Request Logs (last 100)</div>
+    {% if request_logs %}
+    <div class="table-responsive">
+      <table class="table table-custom">
+        <thead>
+          <tr><th>Request ID</th><th>Key ID</th><th>API</th><th>Time</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          {% for r in request_logs %}
+          <tr>
+            <td class="id-cell">{{ r.request_id }}</td>
+            <td class="mono">{{ r.key_id }}</td>
+            <td>{{ r.api_name }}</td>
+            <td class="mono">{{ r.request_time }}</td>
+            <td>
+              <span class="http-status http-{{ (r.response_status|string)[:1] }}xx">{{ r.response_status }}</span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">No requests logged yet. <a href="{{ url_for('simulate') }}">Simulate one →</a></div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Violations -->
+<div class="tab-pane" id="violations" style="display:none;">
+  <div class="table-card">
+    <div class="table-card-header">Rate Limit Violations</div>
+    {% if violations %}
+    <div class="table-responsive">
+      <table class="table table-custom">
+        <thead>
+          <tr><th>Violation ID</th><th>Key ID</th><th>Client</th><th>Time</th><th>Reason</th></tr>
+        </thead>
+        <tbody>
+          {% for v in violations %}
+          <tr>
+            <td class="id-cell">{{ v.violation_id }}</td>
+            <td class="mono">{{ v.key_id }}</td>
+            <td>{{ v.client_name }}</td>
+            <td class="mono">{{ v.violation_time }}</td>
+            <td><span class="violation-reason">{{ v.reason }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">No violations recorded.</div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
